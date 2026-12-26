@@ -1,0 +1,13 @@
+# Grant the active desktop user access to the observed ASUS control interfaces.
+ACTION=="remove", GOTO="flow_z13_end"
+SUBSYSTEM=="hidraw", SUBSYSTEMS=="usb", ENV{ID_USB_INTERFACE_NUM}=="", IMPORT{builtin}="usb_id"
+SUBSYSTEM=="hidraw", ENV{ID_VENDOR_ID}=="0b05", ENV{ID_MODEL_ID}=="18c6", ENV{ID_USB_INTERFACE_NUM}=="00", ATTRS{removable}=="fixed", TAG+="uaccess"
+# BEGIN OPTIONAL USB PERIPHERALS
+SUBSYSTEM=="hidraw", ENV{ID_VENDOR_ID}=="0b05", ENV{ID_MODEL_ID}=="1ad3", ENV{ID_USB_INTERFACE_NUM}=="03", TAG+="uaccess"
+SUBSYSTEM=="hidraw", ENV{ID_VENDOR_ID}=="0b05", ENV{ID_MODEL_ID}=="1b7e", ENV{ID_USB_INTERFACE_NUM}=="01", TAG+="uaccess"
+SUBSYSTEM=="scsi_generic", ATTRS{idVendor}=="0b05", ATTRS{idProduct}=="1932", ENV{.FLOW_ARION}="1"
+SUBSYSTEM=="scsi_generic", ENV{.FLOW_ARION}=="1", ATTRS{vendor}=="ROG", ATTRS{model}=="ESD-S1CL", TAG+="uaccess"
+
+# END OPTIONAL USB PERIPHERALS
+
+LABEL="flow_z13_end"

@@ -1,0 +1,49 @@
+#!/bin/bash
+set -euo pipefail
+shopt -s nullglob
+
+uid=${1:?missing desktop user ID}
+[[ $uid =~ ^[1-9][0-9]*$ ]]
+[[ $(</sys/class/dmi/id/product_name) == "ROG Flow Z13 GZ302EA"* ]]
+
+armoury=/sys/class/firmware-attributes/asus-armoury/attributes
+battery=/sys/class/power_supply/BAT0/charge_control_end_threshold
+attributes=(ppt_pl1_spl ppt_pl2_sppt ppt_pl3_fppt boot_sound panel_overdrive)
+
+fan=
+for ((attempt = 0; attempt < 20; attempt++)); do
+    for candidate in /sys/devices/platform/asus-nb-wmi/hwmon/hwmon*; do
+        if [[ $(<"$candidate/name") == asus_custom_fan_curve ]]; then
+            fan=$candidate
+            break
+        fi
+    done
+    if [[ -e $battery && -e $armoury/ppt_pl1_spl/current_value && -n $fan ]]; then
+        break
+    fi
+    sleep 1
+done
+
+paths=("$battery")
+paths+=(/sys/devices/platform/asus-nb-wmi/{ppt_pl1_spl,ppt_pl2_sppt,ppt_fppt})
+for attribute in "${attributes[@]}"; do
+    paths+=("$armoury/$attribute/current_value")
+done
+if [[ -n $fan ]]; then
+    for channel in 1 2; do
+        paths+=("$fan/pwm${channel}_enable")
+        for point in {1..8}; do
+            paths+=("$fan/pwm${channel}_auto_point${point}_"{temp,pwm})
+        done
+    done
+fi
+
+for path in "${paths[@]}"; do
+    if [[ -f $path ]]; then
+        chown "$uid:0" "$path"
+        chmod 0644 "$path"
+    else
+        printf 'Flow Z13: missing %s\n' "$path" >&2
+    fi
+done
+[[ -n $fan ]] || printf 'Flow Z13: fan curve device unavailable\n' >&2

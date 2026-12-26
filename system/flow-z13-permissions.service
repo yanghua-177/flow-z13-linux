@@ -1,0 +1,16 @@
+[Unit]
+Description=Flow Z13 control panel hardware permissions
+After=systemd-modules-load.service
+ConditionPathExists=/sys/class/dmi/id/product_name
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/libexec/flow-z13-permissions @UID@
+ProtectHome=yes
+ProtectSystem=strict
+PrivateTmp=yes
+TimeoutStartSec=30s
+
+[Install]
+WantedBy=multi-user.target
